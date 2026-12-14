@@ -1,20 +1,20 @@
 /* خطة الإنتاج الأسبوعية لمخبز صغير */
 
 var RESOURCES = [
-  { key: 'flour',  name: 'دقيق',        unit: 'كجم',  def: 240, sub: 'متاح في المخزن' },
-  { key: 'sugar',  name: 'سكر',         unit: 'كجم',  def: 90,  sub: 'متاح في المخزن' },
-  { key: 'butter', name: 'زبدة',        unit: 'كجم',  def: 100, sub: 'متاح في المخزن' },
-  { key: 'eggs',   name: 'بيض',         unit: 'بيضة', def: 600, sub: 'متاح في المخزن' },
-  { key: 'oven',   name: 'ساعات الفرن', unit: 'ساعة', def: 65,  sub: 'متاحة الأسبوع ده' }
+  { key: 'flour',  name: 'دقيق',        unit: 'كجم',  def: 240, cost: 24,  costUnit: 'سعر الكيلو', sub: 'متاح في المخزن' },
+  { key: 'sugar',  name: 'سكر',         unit: 'كجم',  def: 90,  cost: 36,  costUnit: 'سعر الكيلو', sub: 'متاح في المخزن' },
+  { key: 'butter', name: 'زبدة',        unit: 'كجم',  def: 100, cost: 260, costUnit: 'سعر الكيلو', sub: 'متاح في المخزن' },
+  { key: 'eggs',   name: 'بيض',         unit: 'بيضة', def: 600, cost: 4.5, costUnit: 'سعر البيضة', sub: 'متاح في المخزن' },
+  { key: 'oven',   name: 'ساعات الفرن', unit: 'ساعة', def: 65,  cost: 45,  costUnit: 'سعر الساعة', sub: 'متاحة الأسبوع ده' }
 ];
 
 var PRODUCTS = [
   { key: 'bread', name: 'عيش فينو', per: 'الدفعة = 100 رغيف', pieces: 100, piece: 'رغيف',
-    price: 250, use: { flour: 8, sugar: 0.4, butter: 0.5, eggs: 0, oven: 1.5 } },
+    price: 430, use: { flour: 8, sugar: 0.3, butter: 0.4, eggs: 0, oven: 1.5 } },
   { key: 'croissant', name: 'كرواسون', per: 'الدفعة = 60 قطعة', pieces: 60, piece: 'قطعة',
-    price: 480, use: { flour: 5, sugar: 1, butter: 2.5, eggs: 6, oven: 1.2 } },
+    price: 1200, use: { flour: 5, sugar: 1, butter: 2.5, eggs: 6, oven: 1.2 } },
   { key: 'cake', name: 'كيك', per: 'الدفعة = 20 قطعة', pieces: 20, piece: 'قطعة',
-    price: 640, use: { flour: 3, sugar: 2.5, butter: 1.5, eggs: 12, oven: 1 } }
+    price: 900, use: { flour: 3, sugar: 2.5, butter: 1.5, eggs: 12, oven: 1 } }
 ];
 
 /* ---------- dual simplex ----------
@@ -89,22 +89,22 @@ function fmt0(v) { return nf0.format(Math.round(v)); }
 function money(v) { return fmt0(v) + ' ج.م'; }
 
 /* ---------- state ---------- */
-var state = { res: {}, price: {} };
+var state = { res: {}, cost: {}, price: {} };
 
 function resetState() {
-  RESOURCES.forEach(function (r) { state.res[r.key] = r.def; });
+  RESOURCES.forEach(function (r) { state.res[r.key] = r.def; state.cost[r.key] = r.cost; });
   PRODUCTS.forEach(function (p) { state.price[p.key] = p.price; });
 }
 
 function readInputs() {
   RESOURCES.forEach(function (r) {
-    var el = document.getElementById('res-' + r.key);
-    var v = parseFloat(el.value);
-    state.res[r.key] = isNaN(v) || v < 0 ? 0 : v;
+    var a = parseFloat(document.getElementById('res-' + r.key).value);
+    var b = parseFloat(document.getElementById('cost-' + r.key).value);
+    state.res[r.key] = isNaN(a) || a < 0 ? 0 : a;
+    state.cost[r.key] = isNaN(b) || b < 0 ? 0 : b;
   });
   PRODUCTS.forEach(function (p) {
-    var el = document.getElementById('price-' + p.key);
-    var v = parseFloat(el.value);
+    var v = parseFloat(document.getElementById('price-' + p.key).value);
     state.price[p.key] = isNaN(v) || v < 0 ? 0 : v;
   });
 }
@@ -114,10 +114,14 @@ function buildForm() {
   var resBox = document.getElementById('resources');
   resBox.innerHTML = RESOURCES.map(function (r) {
     return '<div class="field">' +
-      '<label for="res-' + r.key + '">' + r.name + '</label>' +
-      '<div class="control">' +
-        '<input id="res-' + r.key + '" type="number" min="0" step="any" value="' + state.res[r.key] + '" inputmode="decimal">' +
-        '<span class="unit">' + r.unit + '</span>' +
+      '<label>' + r.name + '</label>' +
+      '<div class="pair">' +
+        '<div class="mini"><span class="mini-label">المتاح</span>' +
+          '<div class="control"><input id="res-' + r.key + '" type="number" min="0" step="any" value="' + state.res[r.key] + '" inputmode="decimal">' +
+          '<span class="unit">' + r.unit + '</span></div></div>' +
+        '<div class="mini"><span class="mini-label">' + r.costUnit + '</span>' +
+          '<div class="control"><input id="cost-' + r.key + '" type="number" min="0" step="any" value="' + state.cost[r.key] + '" inputmode="decimal">' +
+          '<span class="unit">ج.م</span></div></div>' +
       '</div>' +
       '<span class="sub">' + r.sub + '</span>' +
     '</div>';
@@ -153,13 +157,28 @@ function buildForm() {
 }
 
 /* ---------- model ---------- */
+function unitProfit(p) {
+  var c = state.price[p.key];
+  RESOURCES.forEach(function (r) { c -= state.cost[r.key] * p.use[r.key]; });
+  return c;
+}
+
+function batchCost(p) {
+  var c = 0;
+  RESOURCES.forEach(function (r) { c += state.cost[r.key] * p.use[r.key]; });
+  return c;
+}
+
 function buildModel() {
+  var active = [];
+  PRODUCTS.forEach(function (p, j) { if (unitProfit(p) > 1e-9) active.push(j); });
+
   var A = RESOURCES.map(function (r) {
-    return PRODUCTS.map(function (p) { return p.use[r.key]; });
+    return active.map(function (j) { return PRODUCTS[j].use[r.key]; });
   });
   var b = RESOURCES.map(function (r) { return state.res[r.key]; });
-  var c = PRODUCTS.map(function (p) { return state.price[p.key]; });
-  return { A: A, b: b, c: c };
+  var c = active.map(function (j) { return unitProfit(PRODUCTS[j]); });
+  return { A: A, b: b, c: c, active: active };
 }
 
 /* ---------- calculation ---------- */
@@ -174,10 +193,9 @@ function calc(scroll) {
   var out = document.getElementById('output');
   var m = buildModel();
 
-  var totalRes = m.b.reduce(function (s, v) { return s + v; }, 0);
-  if (totalRes <= 0) {
+  if (m.active.length === 0) {
     out.hidden = false;
-    out.innerHTML = '<div class="error">الموارد كلها صفر، فمفيش حاجة تتعمل. اكتب الكميات المتاحة عندك.</div>';
+    out.innerHTML = '<div class="error">مفيش منتج بيطلع ربح بالأسعار دي: تكلفة المكونات أكبر من سعر البيع في كل المنتجات. راجع أسعار البيع أو أسعار المكونات.</div>';
     return;
   }
 
@@ -198,9 +216,16 @@ function calc(scroll) {
 /* ---------- output ---------- */
 function render(sol, m) {
   var out = document.getElementById('output');
-  var x = sol.x, y = sol.y, Z = sol.Z;
-  var revenue = 0, batches = 0;
-  PRODUCTS.forEach(function (p, j) { revenue += state.price[p.key] * x[j]; batches += x[j]; });
+  var x = PRODUCTS.map(function () { return 0; });
+  var y = sol.y.slice();
+  m.active.forEach(function (j, k) { x[j] = sol.x[k]; });
+
+  var revenue = 0, material = 0, batches = 0, Z = sol.Z;
+  PRODUCTS.forEach(function (p, j) {
+    revenue += state.price[p.key] * x[j];
+    material += batchCost(p) * x[j];
+    batches += x[j];
+  });
 
   var kpis =
     '<div class="kpis">' +
@@ -208,6 +233,8 @@ function render(sol, m) {
         '<p class="value">' + money(Z) + '</p></div>' +
       '<div class="kpi"><p class="label">إجمالي الإيراد</p>' +
         '<p class="value">' + money(revenue) + '</p></div>' +
+      '<div class="kpi"><p class="label">تكلفة المكونات</p>' +
+        '<p class="value">' + money(material) + '</p></div>' +
       '<div class="kpi"><p class="label">إجمالي الدفعات</p>' +
         '<p class="value">' + fmt1(batches) + ' <small>دفعة</small></p></div>' +
     '</div>';
@@ -218,14 +245,16 @@ function render(sol, m) {
     return '<tr' + dim + '><td>' + p.name + '<br><span class="sub">' + p.per + '</span></td>' +
       '<td class="n">' + fmt1(x[j]) + '</td>' +
       '<td class="n">' + fmt0(q) + ' ' + p.piece + '</td>' +
-      '<td class="n">' + money(state.price[p.key] * x[j]) + '</td></tr>';
+      '<td class="n">' + money(state.price[p.key] * x[j]) + '</td>' +
+      '<td class="n">' + money(unitProfit(p) * x[j]) + '</td></tr>';
   }).join('');
 
   var planTable =
     '<div class="card"><div class="card-head"><h2>الخطة الأسبوعية</h2>' +
-    '<p class="hint">عدد الدفعات اللي تعملها من كل منتج، والكمية اللي هتطلع منها.</p></div>' +
+    '<p class="hint">عدد الدفعات اللي تعملها من كل منتج، والكمية والربح اللي هتطلع منهم.</p></div>' +
     '<div class="table-scroll"><table><thead><tr>' +
-      '<th>المنتج</th><th class="n">عدد الدفعات</th><th class="n">الكمية</th><th class="n">الإيراد</th>' +
+      '<th>المنتج</th><th class="n">عدد الدفعات</th><th class="n">الكمية</th>' +
+      '<th class="n">الإيراد</th><th class="n">الربح</th>' +
     '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 
   /* bottleneck */
@@ -273,11 +302,11 @@ function takeaway(x, y, bi) {
   var skipped = PRODUCTS.filter(function (p, j) { return x[j] < 0.05; });
   if (skipped.length) {
     bits.push('على الأرقام دي، ' + skipped.map(function (p) { return p.name; }).join(' و') +
-      ' مش مستاهل تتعمل الأسبوع ده: الموارد اللي بياخدها بتجيب ربح أكتر وهي داخلة في المنتجات التانية.');
+      ' مش مستاهل تتعمل الأسبوع ده: تكلفة مكوناتها بتاكل سعرها أو الموارد اللي بتاخدها بتجيب ربح أكتر في منتج تاني.');
   }
-  var frac = PRODUCTS.some(function (p, j) { return Math.abs(x[j] - Math.round(x[j])) > 0.05; });
+  var frac = PRODUCTS.some(function (p, j) { return x[j] > 0.05 && Math.abs(x[j] - Math.round(x[j])) > 0.05; });
   if (frac) {
-    bits.push('الدفعات طلعت بأرقام مش صحيحة، وده طبيعي لأن الدفعة بتتقسم على عدد القطع، فـ 5.7 دفعة = 570 رغيف.');
+    bits.push('الدفعات طلعت بأرقام مش صحيحة، وده طبيعي لأن الدفعة بتتقسم على عدد القطع، فـ 5.6 دفعة = 560 رغيف.');
   }
   if (y[bi] >= 0.5) {
     bits.push('لو عايز تزود الربح من غير ما تلمس الأسعار، وفّر ' + RESOURCES[bi].name + ' أكتر من أي مورد تاني.');
@@ -288,31 +317,42 @@ function takeaway(x, y, bi) {
 /* ---------- model text ---------- */
 function renderModel() {
   var m = buildModel();
-  var vars = PRODUCTS.map(function (p, j) {
-    return '<li><span dir="ltr">x' + (j + 1) + '</span> = عدد دفعات ' + p.name + ' (' + p.per + ')</li>';
+  var names = m.active.map(function (j) { return PRODUCTS[j]; });
+
+  var vars = names.map(function (p, k) {
+    return '<li><span dir="ltr">x' + (k + 1) + '</span> = عدد دفعات ' + p.name + ' (' + p.per + ')</li>';
   }).join('');
 
-  var obj = 'max Z = ' + PRODUCTS.map(function (p, j) {
-    return fmt1(m.c[j]) + ' x' + (j + 1);
+  var obj = 'max Z = ' + names.map(function (p, k) {
+    return fmt1(unitProfit(p)) + ' x' + (k + 1);
   }).join(' + ');
 
   var cons = RESOURCES.map(function (r, i) {
-    return PRODUCTS.map(function (p, j) { return fmt1(p.use[r.key]) + ' x' + (j + 1); }).join(' + ') +
+    return names.map(function (p, k) { return fmt1(p.use[r.key]) + ' x' + (k + 1); }).join(' + ') +
       ' ≤ ' + fmt1(m.b[i]);
-  }).join('\n') + '\nx1, x2, x3 ≥ 0';
+  }).join('\n') + '\nx1 … x' + names.length + ' ≥ 0';
 
   var dualObj = 'min W = ' + RESOURCES.map(function (r, i) {
     return fmt1(m.b[i]) + ' y' + (i + 1);
   }).join(' + ');
 
-  var dualCons = PRODUCTS.map(function (p, j) {
+  var dualCons = names.map(function (p, k) {
     return RESOURCES.map(function (r, i) { return fmt1(p.use[r.key]) + ' y' + (i + 1); }).join(' + ') +
-      ' ≥ ' + fmt1(m.c[j]);
+      ' ≥ ' + fmt1(unitProfit(p));
   }).join('\n') + '\ny1 … y5 ≥ 0';
+
+  var skipped = PRODUCTS.filter(function (p) { return unitProfit(p) <= 1e-9; });
 
   document.getElementById('modelBody').innerHTML =
     '<h3>المتغيرات</h3><ul>' + vars + '</ul>' +
     '<h3>دالة الهدف</h3><pre class="math">' + obj + '</pre>' +
+    '<p>معامل كل متغير في دالة الهدف هو ربح الدفعة: سعر بيعها ناقص تكلفة مكوناتها ' +
+    '(مثال: ' + names.map(function (p) {
+      return p.name + ' = ' + fmt1(state.price[p.key]) + ' − ' + fmt1(batchCost(p)) + ' = ' + fmt1(unitProfit(p));
+    }).join('، ') + ').</p>' +
+    (skipped.length ? '<p>المنتجات اللي ربح دفنتها صفر أو سالب (' +
+      skipped.map(function (p) { return p.name; }).join('، ') +
+      ') مش داخلة الموديل أصلاً، لأنها مش هتتحط في الخطة بأي حال.</p>' : '') +
     '<h3>القيود</h3><pre class="math">' + cons + '</pre>' +
     '<p>القيود بالترتيب: ' + RESOURCES.map(function (r) { return r.name; }).join('، ') + '.</p>' +
     '<h3>ازدواج المسألة</h3><pre class="math">' + dualObj + '\n\ns.t.\n' + dualCons + '</pre>' +
@@ -323,7 +363,7 @@ function renderModel() {
     'أمثل وغير ممكن في نفس الوقت، فمفيش داعي لحل ابتدائي أو Big-M.</p>' +
     '<p>الخطوة بتختار أكبر طرف يمين سالب يخرج من الحل، وبتدخّل المتغير اللي بيصلّحه بأقل نسبة، ' +
     'ولما الأطراف اليمنى كلها تبقى موجبة بيبقى الحل أمثل وممكن، وهو نفسه الحل الأمثل للمسألة الأصلية ' +
-    'بنفس قيمة Z. القيم اللي بتطلع في صف الهدف تحت متغيرات الفايض هي القيم المزدوجة: قيمة الوحدة ' +
+    'بنفس قيمة Z. والقيم اللي بتطلع في صف الهدف تحت متغيرات الفايض هي القيم المزدوجة: قيمة الوحدة ' +
     'الزيادة من كل مورد.</p>' +
     '<p>نفس الحل بيطلع بالسمبلكس العادي أو Big-M؛ الفرق في عدد الخطوات بس. والدفعات مش مقيّدة بأعداد ' +
     'صحيحة لأن الدفعة بتتقسم على عدد القطع، ولو احتجنا أعداد صحيحة تمامًا بنستخدم Branch and Bound.</p>';
