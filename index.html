@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطة الإنتاج الأسبوعية — مخبز</title>
+<meta name="description" content="أداة تحسب خطة الإنتاج الأسبوعية لمخبز صغير: كام دفعة من كل منتج، الربح المتوقع، والمورد اللي ماسك الخطة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M10 34c0-9 6-16 14-16s14 7 14 16"/>
+          <path d="M10 34h28"/>
+          <path d="M20 18l-2-6M28 18l2-6M24 17v-6"/>
+        </svg>
+      </span>
+      <div class="titles">
+        <h1>خطة الإنتاج الأسبوعية</h1>
+        <p>اكتب اللي متاح عندك وسعر بيع كل دفعة، وهتطلعلك خطة الأسبوع: كام دفعة من كل منتج، والربح المتوقع، والمورد اللي ماسك عليك.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="num">1</span> الموارد المتاحة الأسبوع ده</h2>
+      <p class="hint">الكميات اللي عندك في المخزن وساعات الفرن المتاحة.</p>
+    </div>
+    <div class="grid inputs" id="resources"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="num">2</span> أسعار البيع</h2>
+      <p class="hint">سعر بيع الدفعة الواحدة من كل منتج، بالجنيه.</p>
+    </div>
+    <div class="grid inputs" id="products"></div>
+
+    <details class="recipe">
+      <summary>الاستهلاك من كل مورد في الدفعة الواحدة</summary>
+      <div class="table-scroll">
+        <table id="recipeTable"></table>
+      </div>
+      <p class="hint small">الأرقام دي مقادير ثابتة في المخبز، بتتغير بس لو غيّرت الوصفة.</p>
+    </details>
+  </section>
+
+  <div class="actions">
+    <button id="calc" class="primary" type="button">اعمل خطة الأسبوع</button>
+    <button id="reset" class="ghost" type="button">رجّع الأرقام الأصلية</button>
+  </div>
+
+  <section id="output" class="output" hidden aria-live="polite"></section>
+
+  <section class="card model">
+    <details>
+      <summary>الموديل الرياضي والطريقة</summary>
+      <div id="modelBody"></div>
+    </details>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>أداة صغيرة لحساب خطة الإنتاج الأسبوعية لمخبز صغير.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
