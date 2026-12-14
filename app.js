@@ -242,17 +242,17 @@ function render(sol, m) {
   var rows = PRODUCTS.map(function (p, j) {
     var q = x[j] * p.pieces;
     var dim = x[j] < 0.05 ? ' style="opacity:.45"' : '';
-    return '<tr' + dim + '><td>' + p.name + '<br><span class="sub">' + p.per + '</span></td>' +
-      '<td class="n">' + fmt1(x[j]) + '</td>' +
-      '<td class="n">' + fmt0(q) + ' ' + p.piece + '</td>' +
-      '<td class="n">' + money(state.price[p.key] * x[j]) + '</td>' +
-      '<td class="n">' + money(unitProfit(p) * x[j]) + '</td></tr>';
+    return '<tr' + dim + '><td class="pname">' + p.name + '<br><span class="sub">' + p.per + '</span></td>' +
+      '<td class="n" data-label="عدد الدفعات">' + fmt1(x[j]) + '</td>' +
+      '<td class="n" data-label="الكمية">' + fmt0(q) + ' ' + p.piece + '</td>' +
+      '<td class="n" data-label="الإيراد">' + money(state.price[p.key] * x[j]) + '</td>' +
+      '<td class="n" data-label="الربح">' + money(unitProfit(p) * x[j]) + '</td></tr>';
   }).join('');
 
   var planTable =
     '<div class="card"><div class="card-head"><h2>الخطة الأسبوعية</h2>' +
     '<p class="hint">عدد الدفعات اللي تعملها من كل منتج، والكمية والربح اللي هتطلع منهم.</p></div>' +
-    '<div class="table-scroll"><table><thead><tr>' +
+    '<div class="table-scroll"><table class="plan-table"><thead><tr>' +
       '<th>المنتج</th><th class="n">عدد الدفعات</th><th class="n">الكمية</th>' +
       '<th class="n">الإيراد</th><th class="n">الربح</th>' +
     '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
