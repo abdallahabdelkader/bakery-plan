@@ -179,3 +179,14 @@ footer p{margin:0}
   .card,.kpi,.bottleneck{box-shadow:none;break-inside:avoid}
   body{background:#fff}
 }
+
+/* ---------- phone: plan table as stacked rows ---------- */
+@media (max-width:560px){
+  .plan-table thead{display:none}
+  .plan-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .plan-table tbody tr:last-child{border-bottom:0}
+  .plan-table td{border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:baseline;white-space:normal;font-size:13.5px}
+  .plan-table td.pname{grid-column:1/-1;display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+  .plan-table td.n::before{content:attr(data-label);color:var(--muted);font-size:12px;margin-inline-end:8px}
+  .table-scroll{overflow-x:visible}
+}
