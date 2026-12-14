@@ -58,7 +58,7 @@ body{
 
 /* ---------- inputs ---------- */
 .grid{display:grid;gap:14px}
-.grid.inputs{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.grid.inputs{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;font-weight:600;color:#3f352e}
 .control{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fffdfa}
@@ -73,6 +73,9 @@ body{
   font-size:13px;white-space:nowrap;border-inline-start:1px solid var(--line);
 }
 .sub{font-size:12.5px;color:var(--muted)}
+.pair{display:flex;gap:8px}
+.mini{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mini-label{font-size:11.5px;color:var(--muted);font-weight:600}
 
 /* ---------- buttons ---------- */
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 20px}
